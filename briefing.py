@@ -1,4 +1,8 @@
 import os
+
+if os.getenv("VERCEL"):
+    os.environ["HOME"] = "/tmp"
+
 import uuid
 from pathlib import Path
 
@@ -6,6 +10,7 @@ import streamlit as st
 from dotenv import load_dotenv
 from langgraph.checkpoint.memory import MemorySaver
 
+from research.brief import markdown_download_html
 from research.graph import build_graph
 from research.search import LiveDeps
 
@@ -41,8 +46,36 @@ if home_error:
 st.markdown(
     """
     <style>
-    .block-container {max-width: 860px;}
+    @import url("https://cdn.jsdelivr.net/fontsource/css/geist-sans@5.2.5/index.min.css");
+    html, body, [class*="css"] {font-family: "Geist", Arial, sans-serif;}
+    .stApp {background: #fffefa; color: #1a1a1a;}
+    [data-testid="stHeader"], [data-testid="stToolbar"], footer {display: none;}
+    .block-container {max-width: 860px; padding-top: 0;}
+    .stApp > .stAppHeader, header[data-testid="stHeader"] {display: none;}
+    h1, h2, h3 {letter-spacing: -0.02em; color: #1a1a1a;}
+    header.tga-top {
+      margin: 0 0 1.35rem 0;
+      background: #29114d;
+      color: #fafaf1;
+      border-radius: 0 0 12px 12px;
+      overflow: hidden;
+    }
+    header.tga-top .tga-stripe {height: 6px; background: #ffd500;}
+    header.tga-top h1 {
+      margin: 0;
+      padding: 0.95rem 1.15rem 1.05rem;
+      color: #fafaf1 !important;
+      font-family: "Geist", Arial, sans-serif;
+      font-size: 1.35rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
     </style>
+    <header class="tga-top">
+      <div class="tga-stripe"></div>
+      <h1>Gen Academy week 3 202610 by Jim Bowen</h1>
+    </header>
     """,
     unsafe_allow_html=True,
 )
@@ -173,12 +206,7 @@ if brief:
 
 if status == "saved" and brief:
     saved_name = Path(values.get("saved_path") or "brief.md").name
-    st.download_button(
-        "Download markdown",
-        brief,
-        file_name=saved_name,
-        mime="text/markdown",
-    )
+    st.html(markdown_download_html(saved_name, brief), unsafe_allow_javascript=True)
 
 waiting_to_save = bool(snapshot.next) and "save" in snapshot.next
 if waiting_to_save:

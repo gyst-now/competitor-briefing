@@ -3,7 +3,7 @@ from pathlib import Path
 
 from langgraph.checkpoint.memory import MemorySaver
 
-from research.brief import render_brief
+from research.brief import markdown_download_html, render_brief
 from research.graph import build_graph
 from research.grounding import ground_profile
 from research.models import CompetitorPick, DiscoverResult, ExtractResult
@@ -212,6 +212,10 @@ def test_brief_renders_gaps_without_adding_facts():
         },
         today=date(2026, 11, 29),
     )
+    download = markdown_download_html("notion.md", text)
+    assert "/media/" not in download
+    assert "notion.md" in download
+    assert "Blob" in download
     assert "Prepared 2026-11-29" in text
     assert "Coda" in text
     assert "pricing not found" in text

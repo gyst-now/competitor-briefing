@@ -1,3 +1,4 @@
+import json
 import re
 from datetime import date
 
@@ -115,3 +116,34 @@ def render_brief(state: dict, *, today: date | None = None) -> str:
         lines.append("- None recorded in this run.")
     lines.append("")
     return "\n".join(lines)
+
+
+def markdown_download_html(filename: str, text: str) -> str:
+    """A download control that keeps the file in the page.
+
+    Streamlit's download button stores the bytes in the server process and
+    hands the browser a /media URL. On Vercel that fetch can hit a different
+    instance, which has no file, and the browser reports that the download
+    failed. This button builds the file in the browser from the brief text.
+    """
+    payload = json.dumps(text).replace("<", "\\u003c")
+    name = json.dumps(filename).replace("<", "\\u003c")
+    return f"""
+<button type="button" id="brief-download"
+  style="background:#29114d;color:#fafaf1;border:0;border-radius:8px;padding:0.5rem 0.9rem;font:inherit;cursor:pointer;">
+  Download markdown
+</button>
+<script>
+document.getElementById("brief-download").addEventListener("click", () => {{
+  const blob = new Blob([{payload}], {{type: "text/markdown;charset=utf-8"}});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = {name};
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}});
+</script>
+"""
