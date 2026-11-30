@@ -23,6 +23,10 @@ NEBIUS_MODEL=Qwen/Qwen3-30B-A3B-Instruct-2507
 ```powershell
 .venv\Scripts\python -m streamlit run briefing.py
 ```
+OR FOR BROWSER: 
+```
+https://competitor-briefing-neon.vercel.app/
+```
 
 The company field starts as Notion. Change it to research someone else. Approve the brief to write it under `briefs/`. `app.py` is the Vercel entrypoint.
 
